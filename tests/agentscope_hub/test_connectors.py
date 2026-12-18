@@ -264,6 +264,7 @@ class SyncTest(BrokerCase):
             connectors.install_bridge("agy", path)
 
 
+@unittest.skipUnless(BOOTSTRAP.is_file(), "Requires the private host installer")
 class BootstrapTest(unittest.TestCase):
     """The bootstrap helper renders the host MCP servers from the built-in list."""
 
