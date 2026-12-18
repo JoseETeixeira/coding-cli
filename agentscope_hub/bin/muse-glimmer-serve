@@ -1,0 +1,28 @@
+#!/bin/bash
+# Serve Muse Glimmer for the agents page.
+# shortcut: context is 32768. --fit leaves 8192 MiB of GPU memory free
+# for the desktop and Godot. The 17 GB weights do not fit in the rest.
+# shortcut: --sleep-idle-seconds unloads the weights after 60 s with no
+# chat task. The next chat request loads them again. A full process stop
+# would refuse that request until systemd starts llama.
+set -euo pipefail
+MODEL="${MUSE_GLIMMER_MODEL:-$HOME/.local/share/muse-glimmer/Muse-Glimmer-30B-KQuant-17GB-Q4_K_M.gguf}"
+BIN="${MUSE_LLAMA:-$HOME/.local/bin/llama}"
+if [[ ! -f "$MODEL" ]]; then
+  echo "Muse Glimmer weights are not at $MODEL" >&2
+  exit 1
+fi
+if [[ ! -x "$BIN" ]]; then
+  echo "llama is not at $BIN" >&2
+  exit 1
+fi
+exec "$BIN" serve \
+  -m "$MODEL" \
+  -a muse-glimmer \
+  --host 127.0.0.1 --port 8080 \
+  --fit on --fit-target 8192 \
+  --sleep-idle-seconds 60 \
+  -c 32768 -np 1 -t 16 \
+  --no-mmproj \
+  --temp 1.0 --top-p 0.95 --top-k 64 \
+  --chat-template-kwargs '{"reasoning_strength":"low"}'

@@ -1,0 +1,21 @@
+name: claude-fable-5-2
+label: Claude Fable 5.2 (Claude Code)
+status: active
+
+# The most capable Claude model. It uses more subscription quota than Opus.
+# The agents select it only for a task that needs it (sync.py RUNTIME).
+# The CLI keeps and compacts its own context. This size keeps AgentScope
+# from summarizing a history that the CLI does not read.
+input_types:
+  - text/plain
+  - image/jpeg
+  - image/png
+  - image/gif
+  - image/webp
+
+output_types:
+  - text/plain
+  - application/x-thinking
+
+context_size: 10000000
+output_size: 128000

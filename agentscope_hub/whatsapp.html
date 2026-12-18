@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatsApp</title>
+<style>
+/* Hermes Agent look, as the Agents page (webui/build.py patch 10). Always dark.
+   The fonts come from the web UI build (fonts/*.woff2); system fonts are the fallback. */
+@font-face { font-family: "Oswald"; src: url("fonts/oswald.woff2") format("woff2"); font-weight: 200 700; font-display: swap; }
+@font-face { font-family: "Mona Sans"; src: url("fonts/mona-sans.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+:root {
+  color-scheme: dark;
+  --bg: #041c1c; --panel: color-mix(in srgb, #ffe6cb 4%, #041c1c); --text: #ffe6cb;
+  --muted: color-mix(in srgb, #ffe6cb 62%, #041c1c); --line: color-mix(in srgb, #ffe6cb 15%, #041c1c);
+  --accent: #ffe6cb; --accent-text: #041c1c; --link: #34d399;
+  --ok: #34d399; --warn: #ffbd38; --bad: #fb7185; --off: color-mix(in srgb, #ffe6cb 50%, #041c1c);
+  --ok-bg: color-mix(in srgb, #34d399 14%, #041c1c); --warn-bg: color-mix(in srgb, #ffbd38 14%, #041c1c);
+  --bad-bg: color-mix(in srgb, #fb2c36 16%, #041c1c); --off-bg: color-mix(in srgb, #ffe6cb 8%, #041c1c);
+  --bar: color-mix(in srgb, #ffe6cb 12%, #041c1c);
+  --radius: 8px; --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: "Mona Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Oswald", var(--sans);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 24px 16px 64px; }
+header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 15px; margin: 28px 0 10px; }
+a { color: var(--accent); }
+.back { margin-left: auto; text-decoration: none; }
+.lead { color: var(--muted); margin: 8px 0 18px; max-width: 72ch; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pill { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 9px; }
+.pill.ok { color: var(--ok); background: var(--ok-bg); }
+.pill.warn { color: var(--warn); background: var(--warn-bg); }
+.pill.bad { color: var(--bad); background: var(--bad-bg); }
+.pill.off { color: var(--off); background: var(--off-bg); }
+.muted { color: var(--muted); }
+.qr { margin-top: 14px; display: none; }
+.qr img { width: 280px; height: 280px; image-rendering: pixelated; background: #fff; padding: 8px; border-radius: 8px; }
+button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+button.danger { color: var(--bad); }
+button:disabled { opacity: .5; cursor: default; }
+label.switch { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; }
+label.switch input { margin-top: 3px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+td { padding: 5px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+td.when { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; width: 1%; }
+td.kind { font-family: var(--mono); white-space: nowrap; width: 1%; }
+code { font-family: var(--mono); font-size: 13px; }
+ul.help { margin: 6px 0 0; padding-left: 18px; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
+  padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: .92; }
+/* Hermes look: type and details (style only). */
+body { font-family: var(--sans);
+  background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(52, 211, 153, 0.07), transparent 70%);
+  background-attachment: fixed; }
+h1, h2 { font-family: var(--display); font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
+h1 { font-size: 26px; }
+a, a:visited { color: var(--link); }
+::selection { background: color-mix(in srgb, #34d399 35%, transparent); color: #ffe6cb; }
+* { scrollbar-color: color-mix(in srgb, #ffe6cb 18%, transparent) transparent; scrollbar-width: thin; }
+button:hover:not(:disabled) { border-color: color-mix(in srgb, #ffe6cb 45%, #041c1c); }
+input:focus, textarea:focus, select:focus { border-color: #34d399; }
+input[type=checkbox], input[type=radio] { accent-color: #34d399; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>WhatsApp</h1>
+    <a class="back" href="./">← Agents</a>
+  </header>
+  <p class="lead">The bridge reads and sends only in your own <b>Message yourself</b> chat. It ignores every other
+    chat, group and contact. Each bot message starts with 🤖.</p>
+
+  <section class="card">
+    <div class="row">
+      <b>State</b> <span id="state" class="pill off">…</span> <span id="me" class="muted"></span>
+      <span style="margin-left:auto"></span>
+      <button id="logout" class="danger" disabled>Log out</button>
+    </div>
+    <div id="hint" class="muted" style="margin-top:8px"></div>
+    <div id="qr" class="qr">
+      <p>On the phone: WhatsApp → Settings → Linked devices → Link a device. Then scan this code.</p>
+      <img id="qrimg" alt="WhatsApp QR code">
+    </div>
+  </section>
+
+  <h2>Notices</h2>
+  <section class="card" id="switches"></section>
+
+  <h2>Commands in the self-chat</h2>
+  <section class="card">
+    <ul class="help">
+      <li><code>new: &lt;text&gt;</code> or <code>/new &lt;text&gt;</code> — start a new session of the <span id="agent">manager</span> agent.</li>
+      <li><code>status</code> — active teams and running members. <code>help</code> — the commands and the active sessions.</li>
+      <li><code>#s3 &lt;text&gt;</code> — send text to session #s3 (its queue). <code>#q7 &lt;answer&gt;</code> — answer question #q7.</li>
+      <li>Quote-reply a notice to send text to its session. Quote-reply a question to answer it. The first answer wins: the web UI chat can also answer.</li>
+    </ul>
+  </section>
+
+  <h2>Last 20 bridge events</h2>
+  <section class="card"><table><tbody id="events"></tbody></table></section>
+</main>
+<div id="toast" class="toast"></div>
+<script>
+const API = 'hub-api/whatsapp';
+const STATES = {
+  not_connected: ['Not connected', 'off', 'The sidecar did not call the hub. Start the unit agentscope-whatsapp.service.'],
+  sidecar_offline: ['Sidecar offline', 'bad', 'The sidecar stopped calling the hub. Examine: journalctl --user -u agentscope-whatsapp'],
+  starting: ['Starting', 'warn', 'The browser starts.'],
+  qr: ['Scan the QR code', 'warn', ''],
+  connected: ['Connected', 'ok', ''],
+  disconnected: ['Disconnected', 'bad', 'The sidecar connects again in a few seconds.'],
+  auth_failure: ['Sign-in failed', 'bad', 'Log out, then scan a new QR code.'],
+  logged_out: ['Logged out', 'off', 'A new QR code comes in a few seconds.'],
+};
+let busy = false;
+
+function toast(text) {
+  const node = document.getElementById('toast');
+  node.textContent = text;
+  node.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => node.classList.remove('show'), 4000);
+}
+
+async function call(method, path = '', body) {
+  const response = await fetch(API + path, {
+    method, headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let reply = {};
+  try { reply = await response.json(); } catch (e) { /* not JSON */ }
+  if (!response.ok) throw new Error(reply.detail || `${response.status} ${response.statusText}`);
+  return reply;
+}
+
+function when(epoch) {
+  const date = new Date(epoch * 1000);
+  const time = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'America/Sao_Paulo' });
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) === date.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) ? time : `${date.toLocaleDateString([], { timeZone: 'America/Sao_Paulo' })} ${time}`;
+}
+
+function render(data) {
+  const bridge = data.bridge || {};
+  const [label, tone, hint] = STATES[bridge.state] || [bridge.state || '?', 'off', ''];
+  const pill = document.getElementById('state');
+  pill.textContent = label;
+  pill.className = `pill ${tone}`;
+  document.getElementById('me').textContent = bridge.state === 'connected' && bridge.me ? `as ${bridge.me}` : '';
+  document.getElementById('hint').textContent = hint;
+  document.getElementById('logout').disabled = !['connected', 'qr', 'auth_failure'].includes(bridge.state);
+  const qr = document.getElementById('qr');
+  if (bridge.state === 'qr' && bridge.qr) {
+    document.getElementById('qrimg').src = bridge.qr;
+    qr.style.display = 'block';
+  } else {
+    qr.style.display = 'none';
+  }
+  const settings = data.settings || { kinds: {}, labels: {} };
+  document.getElementById('agent').textContent = settings.agent || 'manager';
+  if (!busy) renderSwitches(settings);
+  const body = document.getElementById('events');
+  body.replaceChildren();
+  for (const row of data.events || []) {
+    const tr = document.createElement('tr');
+    for (const [cls, text] of [['when', when(row.at)], ['kind', row.kind], ['', row.detail || '']]) {
+      const td = document.createElement('td');
+      td.className = cls;
+      td.textContent = text;
+      tr.append(td);
+    }
+    body.append(tr);
+  }
+  if (!(data.events || []).length) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.className = 'muted';
+    td.textContent = 'No events yet.';
+    tr.append(td);
+    body.append(tr);
+  }
+}
+
+function renderSwitches(settings) {
+  const box = document.getElementById('switches');
+  box.replaceChildren();
+  const rows = [['enabled', 'Send notices (all kinds)', settings.enabled]];
+  for (const [kind, label] of Object.entries(settings.labels || {})) rows.push([kind, label, settings.kinds[kind]]);
+  rows.push(['media', 'Send media with notices: the final in-game stills and video of visual work', settings.media]);
+  for (const [kind, label, value] of rows) {
+    const line = document.createElement('label');
+    line.className = 'switch';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = Boolean(value);
+    input.addEventListener('change', () => save(kind, input.checked));
+    const text = document.createElement('span');
+    text.textContent = label;
+    line.append(input, text);
+    box.append(line);
+  }
+}
+
+async function save(kind, value) {
+  busy = true;
+  try {
+    const body = ['enabled', 'media'].includes(kind) ? { [kind]: value } : { kinds: { [kind]: value } };
+    render(await call('PUT', '/settings', body));
+    toast('Saved.');
+  } catch (e) {
+    toast(`Not saved: ${e.message}`);
+  } finally {
+    busy = false;
+  }
+}
+
+document.getElementById('logout').addEventListener('click', async () => {
+  if (!confirm('Log out of WhatsApp on this computer? You must scan a new QR code after this.')) return;
+  try {
+    render(await call('POST', '/logout'));
+    toast('Log out sent to the sidecar.');
+  } catch (e) {
+    toast(`Log out failed: ${e.message}`);
+  }
+});
+
+async function refresh() {
+  try {
+    render(await call('GET'));
+  } catch (e) {
+    document.getElementById('hint').textContent = `The hub does not answer: ${e.message}`;
+  }
+}
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>

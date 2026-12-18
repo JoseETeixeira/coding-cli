@@ -1,0 +1,21 @@
+# Source of the systemd user unit. Install (lane L7, step R1; not before):
+#   cp ~/coding-cli/eventlog/eventlog.service ~/.config/systemd/user/ && systemctl --user daemon-reload
+#   systemctl --user enable --now eventlog.service
+[Unit]
+Description=coding-cli event-log memory (writer, HTTP and MCP on 127.0.0.1:2334)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/coding-cli
+Environment=PYTHONUNBUFFERED=1
+ExecStart=%h/.local/share/agentscope/venv/bin/python -m eventlog.service --host 127.0.0.1 --port 2334
+Restart=on-failure
+RestartSec=3
+Nice=5
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+MemoryMax=1G
+
+[Install]
+WantedBy=default.target

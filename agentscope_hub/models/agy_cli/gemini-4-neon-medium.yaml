@@ -1,0 +1,14 @@
+name: gemini-4-neon-medium
+label: Gemini 4 Neon Medium (Antigravity)
+status: active
+input_types:
+  - text/plain
+  - image/jpeg
+  - image/png
+  - image/gif
+  - image/webp
+output_types:
+  - text/plain
+  - application/x-thinking
+context_size: 10000000
+output_size: 128000

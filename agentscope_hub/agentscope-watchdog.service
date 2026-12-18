@@ -1,0 +1,19 @@
+[Unit]
+Description=Recover stalled AgentScope CLI sessions
+After=agentscope-hub.service
+PartOf=agentscope-hub.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/coding-cli
+Environment=PYTHONUNBUFFERED=1
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
+ExecStart=%h/.local/share/agentscope/venv/bin/python -m agentscope_hub.watchdog
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=10
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=agentscope-hub.service

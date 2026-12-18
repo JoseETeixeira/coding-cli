@@ -1,0 +1,15 @@
+name: grok-4.7-build-fast
+label: grok-4.7-build-fast (Grok CLI)
+status: active
+input_types:
+  - text/plain
+  - image/png
+  - image/jpeg
+output_types:
+  - text/plain
+  - application/x-thinking
+context_size: 10000000
+output_size: 128000
+parameter_overrides:
+  add_dirs:
+    hidden: true

@@ -1,0 +1,16 @@
+# Local Muse Glimmer for the agents page. Install:
+#   cp ~/coding-cli/agentscope_hub/muse-glimmer.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now muse-glimmer.service
+[Unit]
+Description=Muse Glimmer local model (http://127.0.0.1:8080/v1)
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=%h/coding-cli/agentscope_hub/bin/muse-glimmer-serve
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=600
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,3 @@
+#!/bin/sh
+# The coding-cli agents from any terminal. See agentscope_hub/ask.py.
+exec /usr/bin/python3 "$(dirname "$(realpath "$0")")/../ask.py" "$@"

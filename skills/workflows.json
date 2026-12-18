@@ -1,0 +1,6 @@
+{
+  "planning": {"description": "Understand the task and model the domain.", "skills": ["batman-understanding", "domain-modeling"]},
+  "implementation": {"description": "Keep changes small and review them.", "skills": ["ponytail", "code-review"]},
+  "review": {"description": "Review code and domain terms.", "skills": ["code-review", "domain-modeling"]},
+  "continuity": {"description": "Recover task context.", "skills": ["shared-memory", "context-compaction"]}
+}

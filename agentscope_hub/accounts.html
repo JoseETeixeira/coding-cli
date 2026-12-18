@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounts</title>
+<style>
+/* Hermes Agent look, as the Agents page (webui/build.py patch 10). Always dark.
+   The fonts come from the web UI build (fonts/*.woff2); system fonts are the fallback. */
+@font-face { font-family: "Oswald"; src: url("fonts/oswald.woff2") format("woff2"); font-weight: 200 700; font-display: swap; }
+@font-face { font-family: "Mona Sans"; src: url("fonts/mona-sans.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+:root {
+  color-scheme: dark;
+  --bg: #041c1c; --panel: color-mix(in srgb, #ffe6cb 4%, #041c1c); --text: #ffe6cb;
+  --muted: color-mix(in srgb, #ffe6cb 62%, #041c1c); --line: color-mix(in srgb, #ffe6cb 15%, #041c1c);
+  --accent: #ffe6cb; --accent-text: #041c1c; --link: #34d399;
+  --ok: #34d399; --warn: #ffbd38; --bad: #fb7185; --off: color-mix(in srgb, #ffe6cb 50%, #041c1c);
+  --ok-bg: color-mix(in srgb, #34d399 14%, #041c1c); --warn-bg: color-mix(in srgb, #ffbd38 14%, #041c1c);
+  --bad-bg: color-mix(in srgb, #fb2c36 16%, #041c1c); --off-bg: color-mix(in srgb, #ffe6cb 8%, #041c1c);
+  --bar: color-mix(in srgb, #ffe6cb 12%, #041c1c);
+  --radius: 8px; --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: "Mona Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Oswald", var(--sans);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 24px 16px 64px; }
+header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 15px; margin: 28px 0 10px; }
+a { color: var(--accent); }
+.back { margin-left: auto; text-decoration: none; }
+.lead { color: var(--muted); margin: 8px 0 18px; max-width: 70ch; }
+.next { padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.next b { font-weight: 600; }
+.list { display: grid; gap: 10px; margin-top: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px;
+  display: grid; grid-template-columns: 28px 1fr auto; gap: 4px 12px; align-items: start; }
+.card.off { opacity: .72; }
+.rank { font: 600 13px var(--mono); color: var(--muted); padding-top: 2px; }
+.title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.name { font-weight: 600; font-size: 15px; border: 1px solid transparent; border-radius: 6px; padding: 1px 4px;
+  margin-left: -5px; background: transparent; color: inherit; font-family: inherit; min-width: 0; max-width: 100%;
+  field-sizing: content; }
+.name:hover { border-color: var(--line); }
+.name:focus { outline: none; border-color: var(--accent); background: var(--bg); }
+.tag { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; }
+.pill { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 9px; }
+.pill.ready { color: var(--ok); background: var(--ok-bg); }
+.pill.limited { color: var(--warn); background: var(--warn-bg); }
+.pill.login, .pill.refused { color: var(--bad); background: var(--bad-bg); }
+.pill.off, .pill.unknown, .pill.nokey { color: var(--off); background: var(--off-bg); }
+.card.provider { grid-template-columns: 1fr; }
+.card.provider .meta { grid-column: 1; }
+.card.provider .name { border: 0; margin: 0; padding: 0; cursor: default; }
+.meta { grid-column: 2 / 3; color: var(--muted); font-size: 13px; display: grid; gap: 4px; }
+.meta .detail { overflow-wrap: anywhere; }
+.windows { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.window { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.bar { width: 80px; height: 6px; border-radius: 3px; background: var(--bar); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--ok); }
+.bar i.mid { background: var(--warn); }
+.bar i.high { background: var(--bad); }
+.actions { grid-row: 1 / 3; grid-column: 3; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;
+  max-width: 300px; }
+button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  border-radius: 7px; padding: 4px 10px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--muted); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+button.danger { color: var(--bad); }
+button.icon { padding: 4px 8px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+input[type=text], input[type=password] { font: inherit; padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px;
+  background: var(--bg); color: var(--text); min-width: 0; flex: 1 1 220px; }
+input:focus { outline: none; border-color: var(--accent); }
+.flow { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 10px; }
+.flow ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.state { font-weight: 600; }
+.state.failed, .error { color: var(--bad); }
+.state.done { color: var(--ok); }
+.hint { color: var(--muted); font-size: 13px; }
+code { font-family: var(--mono); font-size: 12.5px; background: var(--bg); border: 1px solid var(--line); border-radius: 5px;
+  padding: 0 4px; }
+details summary { cursor: pointer; color: var(--muted); margin-top: 14px; }
+details .row { margin-top: 10px; }
+#toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--text); color: var(--bg);
+  padding: 8px 14px; border-radius: 8px; font-size: 13px; max-width: calc(100% - 32px); display: none; }
+#toast.show { display: block; }
+@media (max-width: 640px) {
+  .card { grid-template-columns: 22px 1fr; }
+  .actions { grid-row: auto; grid-column: 1 / -1; justify-content: flex-start; max-width: none; order: 1; }
+  .meta { grid-column: 1 / -1; }
+}
+/* Hermes look: type and details (style only). */
+body { font-family: var(--sans);
+  background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(52, 211, 153, 0.07), transparent 70%);
+  background-attachment: fixed; }
+h1, h2 { font-family: var(--display); font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
+h1 { font-size: 26px; }
+a, a:visited { color: var(--link); }
+::selection { background: color-mix(in srgb, #34d399 35%, transparent); color: #ffe6cb; }
+* { scrollbar-color: color-mix(in srgb, #ffe6cb 18%, transparent) transparent; scrollbar-width: thin; }
+button:hover:not(:disabled) { border-color: color-mix(in srgb, #ffe6cb 45%, #041c1c); }
+input:focus, textarea:focus, select:focus { border-color: #34d399; }
+input[type=checkbox], input[type=radio] { accent-color: #34d399; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Accounts</h1>
+    <a class="back" href="./">← Agents</a>
+  </header>
+  <p class="lead">Each turn of a Claude Code agent uses the first ready account in this list. When an account reaches
+    its usage limit, the turn continues on the next account. After the accounts, the turn uses the Anthropic API
+    keys, in their order. When a key has no credits, the turn continues on the next key. When none of them is ready,
+    the turn continues on Codex (its plan, then the OpenAI API credits), then Grok, then Antigravity.</p>
+  <div class="next" id="next">Loading…</div>
+  <div class="list" id="list"></div>
+
+  <h2>Other providers</h2>
+  <p class="hint">The hub reads this usage about once a minute. These cards have no account actions.</p>
+  <div class="list" id="providers">Loading…</div>
+
+  <section id="api-add" hidden>
+  <h2>Add an Anthropic API key</h2>
+  <div class="panel">
+    <p class="hint" id="api-add-hint" style="margin-top:0">The hub keeps the key in a private file and never shows it again. The list shows
+      only its last 4 characters. In a terminal, you can also run
+      <code>cd ~/coding-cli &amp;&amp; ~/.local/share/agentscope/venv/bin/python -m agentscope_hub.add_api_key --label NAME</code>.</p>
+    <div class="row">
+      <input type="text" id="api-label" placeholder="Name, for example Team credits" maxlength="80" autocomplete="off">
+      <input type="password" id="api-key" placeholder="sk-ant-api03-…" autocomplete="new-password" spellcheck="false">
+      <button class="primary" id="api-save">Add API key</button>
+      <button id="api-cancel" hidden>Cancel</button>
+    </div>
+  </div>
+  </section>
+
+  <h2>Add an account</h2>
+  <div class="panel">
+    <div class="row">
+      <input type="text" id="new-label" placeholder="Name, for example Work or Personal" maxlength="80">
+      <button class="primary" id="start">Sign in</button>
+    </div>
+    <div id="flows"></div>
+    <details>
+      <summary>Paste a token instead</summary>
+      <p class="hint">Run <code>claude setup-token</code> in a terminal, sign in with the account, and paste the token
+        that it prints. The hub keeps the token in a private file and never shows it again.</p>
+      <div class="row">
+        <input type="text" id="token-label" placeholder="Name" maxlength="80">
+        <input type="password" id="token-value" placeholder="sk-ant-oat01-…" autocomplete="off">
+        <button id="token-save">Save</button>
+      </div>
+    </details>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+const API = 'hub-api/claude-accounts';
+const STATE_TEXT = { ready: 'Ready', limited: 'Limited', login: 'Sign in again', off: 'Off', unknown: 'Unknown', nokey: 'No API key', refused: 'Refused key' };
+const API_TEXT = { available: 'Available', 'in use': 'In use', exhausted: 'Exhausted', 'no key': 'No API key' };
+const FLOW_TEXT = {
+  starting: 'Starting the sign-in…', waiting: 'Waiting for the code', checking: 'Checking the code…',
+  done: 'Signed in. The account is in the list.', failed: 'The sign-in failed', cancelled: 'Cancelled',
+};
+let data = { accounts: [], logins: [] };
+let providers = { providers: [] };
+let providersAt = 0;
+let providersBusy = false;
+let removing = null;
+let replacing = null;  // the id of the API key that the add form replaces
+let busy = new Set();
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === 'class') node.className = value;
+    else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+    else if (value !== undefined && value !== null && value !== false) node.setAttribute(key, value === true ? '' : value);
+  }
+  for (const child of children.flat()) {
+    if (child !== null && child !== undefined && child !== false) node.append(child.nodeType ? child : String(child));
+  }
+  return node;
+}
+
+function toast(text) {
+  const node = document.getElementById('toast');
+  node.textContent = text;
+  node.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => node.classList.remove('show'), 5000);
+}
+
+async function call(method, path = '', body) {
+  const response = await fetch(API + path, {
+    method, headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let reply = {};
+  try { reply = await response.json(); } catch (e) { /* not JSON */ }
+  if (!response.ok) throw new Error(reply.detail || `${response.status} ${response.statusText}`);
+  return reply;
+}
+
+function when(epoch) {
+  if (!epoch) return '';
+  const date = new Date(epoch * 1000);
+  const time = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) === date.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  return today ? time : `${date.toLocaleDateString([], { month: 'short', day: 'numeric', timeZone: 'America/Sao_Paulo' })} ${time}`;
+}
+
+function ago(epoch) {
+  if (!epoch) return '';
+  const minutes = Math.round((Date.now() / 1000 - epoch) / 60);
+  if (minutes < 1) return 'now';
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  return hours < 48 ? `${hours} h ago` : `${Math.round(hours / 24)} d ago`;
+}
+
+function windows(usage) {
+  if (!usage) return null;
+  const names = { five_hour: '5 h', seven_day: '7 days', seven_day_opus: '7 days Opus', seven_day_sonnet: '7 days Sonnet' };
+  const rows = Array.isArray(usage.windows)
+    ? usage.windows.map(w => [w && w.name, w])
+    : usage.unifiedWindows && typeof usage.unifiedWindows === 'object'
+      ? Object.entries(usage.unifiedWindows)
+      : usage.rateLimitType ? [[usage.rateLimitType, usage]] : [];
+  const items = rows.filter(([, w]) => w && typeof w.utilization === 'number').map(([name, w]) => {
+    const pct = Math.round(w.utilization * 100);
+    const level = pct >= 90 ? 'high' : pct >= 70 ? 'mid' : '';
+    return el('span', { class: 'window', title: w.resetsAt ? `Resets ${when(w.resetsAt)}` : undefined },
+      names[name] || (name ? String(name).replace(/_/g, ' ') : 'window'),
+      el('span', { class: 'bar' }, el('i', { class: level, style: `width:${Math.min(pct, 100)}%` })),
+      `${pct} %`);
+  });
+  return items.length ? el('div', { class: 'windows' }, items) : null;
+}
+
+function render() {
+  const list = document.getElementById('list');
+  const next = data.accounts.find(a => a.id === data.next);
+  const nextNode = document.getElementById('next');
+  nextNode.replaceChildren(next
+    ? el('span', {}, 'The next turn uses ', el('b', {}, next.label), '.')
+    : el('span', { class: 'error' }, 'No account is ready. Agents use the fallback model of their session.'));
+  // The subscription accounts move among themselves, and the API keys among themselves, after them.
+  const count = data.accounts.filter(a => a.kind !== 'api').length;
+  const total = data.accounts.length;
+  list.replaceChildren(...data.accounts.map((a, index) => {
+    const isBusy = busy.has(a.id);
+    let pill = STATE_TEXT[a.status] || a.status;
+    if (a.status === 'limited' && a.limited_until) pill = `Limited until ${when(a.limited_until)}`;
+    if (a.kind === 'api') {
+      // The API step is always last: available, in use, or exhausted until a time.
+      if (a.status === 'ready') pill = a.sessions ? 'In use' : 'Available';
+      if (a.status === 'limited') pill = a.limited_until ? `Exhausted until ${when(a.limited_until)}` : 'Exhausted';
+    }
+    const details = [];
+    if (a.identity && a.identity.email) {
+      details.push(`${a.identity.email}${a.identity.subscriptionType ? ` · ${a.identity.subscriptionType}` : ''}`);
+    }
+    if (a.detail && a.status !== 'off') details.push(a.detail);
+    else if (a.tested && !a.tested.ok) details.push(`Last test: ${a.tested.message}`);
+    const used = [];
+    if (a.sessions) used.push(`${a.sessions} live session${a.sessions === 1 ? '' : 's'}`);
+    if (a.turns) used.push(`${a.turns} turn${a.turns === 1 ? '' : 's'}`);
+    if (a.last_used) used.push(`last used ${ago(a.last_used)}`);
+    if (a.tested && a.tested.ok) used.push(`test passed ${ago(a.tested.at)}`);
+    if (a.usage_at) used.push(`usage from ${ago(a.usage_at)}`);
+    const name = el('input', {
+      class: 'name', value: a.label, maxlength: 80, 'aria-label': 'Account name', size: Math.max(6, a.label.length),
+      onkeydown: e => { if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { e.target.value = a.label; e.target.blur(); } },
+      onchange: e => act(a.id, () => call('PATCH', `/${a.id}`, { label: e.target.value })),
+    });
+    const actions = [
+      el('button', { class: 'icon', title: 'Move up', disabled: index === 0 || index === count || isBusy, onclick: () => move(index, -1) }, '↑'),
+      el('button', { class: 'icon', title: 'Move down', disabled: index === count - 1 || index === total - 1 || isBusy, onclick: () => move(index, 1) }, '↓'),
+      el('button', { disabled: isBusy, onclick: () => act(a.id, () => call('PATCH', `/${a.id}`, { enabled: !a.enabled })) },
+        a.enabled ? 'Turn off' : 'Turn on'),
+      el('button', { disabled: isBusy || a.status === 'off', title: 'One short Haiku turn on this account', onclick: () => test(a) },
+        isBusy ? 'Testing…' : 'Test'),
+    ];
+    if (a.status === 'limited' || a.status === 'login') {
+      actions.push(el('button', { disabled: isBusy, title: 'Try this account again on the next turn',
+        onclick: () => act(a.id, () => call('POST', `/${a.id}/clear`)) }, 'Clear'));
+    }
+    if (a.kind === 'api' && data.api_keys) {
+      actions.push(el('button', { disabled: isBusy, title: 'Give this row a new key', onclick: () => replaceKey(a) }, 'Replace key'));
+    }
+    if (a.kind === 'token' || (a.kind === 'api' && data.api_keys)) {
+      if (a.kind === 'token') actions.push(el('button', { disabled: isBusy, onclick: () => signIn(a.label, a.id) }, 'Sign in again'));
+      actions.push(el('button', {
+        class: 'danger', disabled: isBusy,
+        onclick: () => {
+          if (removing !== a.id) { removing = a.id; render(); setTimeout(() => { if (removing === a.id) { removing = null; render(); } }, 4000); return; }
+          removing = null;
+          act(a.id, () => call('DELETE', `/${a.id}`));
+        },
+      }, removing === a.id ? 'Click again to remove' : 'Remove'));
+    }
+    return el('div', { class: `card${a.enabled ? '' : ' off'}` },
+      el('div', { class: 'rank' }, `${index + 1}.`),
+      el('div', { class: 'title' }, name,
+        el('span', { class: 'tag' }, a.kind === 'login' ? 'login in ~/.claude' : a.kind === 'api' ? (a.last4 ? `API key …${a.last4}` : 'API key') : 'token'),
+        el('span', { class: `pill ${a.status}` }, pill)),
+      el('div', { class: 'actions' }, actions),
+      el('div', { class: 'meta' },
+        windows(a.usage),
+        details.map(text => el('div', { class: 'detail' }, text)),
+        a.kind === 'login' && a.status === 'login' ? el('div', {}, 'Sign in again in a terminal: ', el('code', {}, 'claude auth login'), ', then Clear.') : null,
+        used.length ? el('div', {}, used.join(' · ')) : null));
+  }));
+  renderFlows();
+  renderApiForm();
+}
+
+function renderApiForm() {
+  document.getElementById('api-add').hidden = !data.api_keys;
+  const target = replacing && data.accounts.find(a => a.id === replacing);
+  if (replacing && !target) replacing = null;
+  document.getElementById('api-save').textContent = target ? `Replace the key of “${target.label}”` : 'Add API key';
+  document.getElementById('api-cancel').hidden = !target;
+}
+
+function replaceKey(account) {
+  replacing = account.id;
+  renderApiForm();
+  document.getElementById('api-key').focus();
+}
+
+function renderProviders() {
+  const box = document.getElementById('providers');
+  const rows = providers.providers || [];
+  if (!rows.length) {
+    box.textContent = 'Usage is not available.';
+    return;
+  }
+  box.replaceChildren(...rows.map(row => {
+    const pill = STATE_TEXT[row.status] || STATE_TEXT.unknown;
+    const kind = STATE_TEXT[row.status] ? row.status : 'unknown';
+    return el('div', { class: 'card provider' },
+      el('div', { class: 'title' },
+        el('span', { class: 'name' }, row.label || row.id),
+        row.model ? el('span', { class: 'tag' }, row.model) : null,
+        el('span', { class: `pill ${kind}` }, pill)),
+      el('div', { class: 'meta' },
+        windows(row.usage),
+        row.detail ? el('div', { class: 'detail' }, row.detail) : null,
+        row.api ? el('div', { class: 'detail' }, `OpenAI API credits: ${API_TEXT[row.api.state] || row.api.state}`
+          + (row.api.until ? ` until ${when(row.api.until)}` : '')
+          + (row.api.turns ? ` · ${row.api.turns} turn${row.api.turns === 1 ? '' : 's'}` : '')) : null,
+        row.checked_at ? el('div', {}, `usage from ${ago(row.checked_at)}`) : null));
+  }));
+}
+
+function renderFlows() {
+  const box = document.getElementById('flows');
+  const flows = (data.logins || []).filter(f => !f.hidden);
+  box.replaceChildren(...flows.map(flow => {
+    const open = !['done', 'failed', 'cancelled'].includes(flow.state);
+    const target = flow.account_id ? `the account “${flow.label}”` : flow.label ? `“${flow.label}”` : 'the new account';
+    const safeUrl = /^https:\/\/([a-z0-9-]+\.)*(claude\.com|claude\.ai|anthropic\.com)\//i.test(flow.url || '') ? flow.url : '';
+    const code = el('input', { type: 'text', placeholder: 'Paste the code from the Claude page', autocomplete: 'off',
+      disabled: flow.state !== 'waiting', onkeydown: e => { if (e.key === 'Enter') submit(flow, e.target); } });
+    return el('div', { class: 'flow' },
+      el('div', { class: 'row' },
+        el('span', { class: `state ${flow.state}` }, `Sign-in for ${target}: ${FLOW_TEXT[flow.state] || flow.state}`),
+        open ? el('button', { onclick: () => cancelFlow(flow) }, 'Cancel')
+             : el('button', { onclick: () => { flow.hidden = true; hidden.add(flow.id); renderFlows(); } }, 'Close')),
+      flow.error ? el('div', { class: 'error' }, flow.error) : null,
+      open ? el('ol', {},
+        el('li', {}, safeUrl
+          ? el('a', { href: safeUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Open the Claude sign-in page')
+          : 'Wait for the sign-in link…',
+          el('span', { class: 'hint' }, ' Sign in with the account that you add. If this browser is signed in to another Claude account, open the link in a private window.')),
+        el('li', {}, 'Approve the access, then copy the code that the page shows.'),
+        el('li', {}, el('div', { class: 'row' }, code,
+          el('button', { class: 'primary', disabled: flow.state !== 'waiting', onclick: () => submit(flow, code) }, 'Submit code')))) : null);
+  }));
+}
+
+const hidden = new Set();
+
+async function refresh() {
+  try {
+    const reply = await call('GET');
+    reply.logins = (reply.logins || []).filter(f => !hidden.has(f.id));
+    const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('.card, .flow');
+    data = reply;
+    if (!typing) render(); else renderFlowsIfIdle();
+  } catch (e) {
+    document.getElementById('next').replaceChildren(el('span', { class: 'error' }, `The hub did not answer: ${e.message}`));
+  }
+}
+
+function renderFlowsIfIdle() {
+  const active = document.activeElement;
+  if (!active || !active.closest('.flow')) renderFlows();
+}
+
+async function act(id, fn) {
+  busy.add(id); render();
+  try { const reply = await fn(); if (reply && reply.accounts) { reply.logins = (reply.logins || []).filter(f => !hidden.has(f.id)); data = reply; } }
+  catch (e) { toast(e.message); }
+  finally { busy.delete(id); render(); }
+}
+
+async function move(index, step) {
+  const ids = data.accounts.map(a => a.id);
+  const [id] = ids.splice(index, 1);
+  ids.splice(index + step, 0, id);
+  await act(id, () => call('POST', '/order', { ids }));
+}
+
+async function test(account) {
+  await act(account.id, async () => {
+    const reply = await call('POST', `/${account.id}/test`);
+    toast(`${account.label}: ${reply.result.ok ? 'Claude answered.' : reply.result.message}`);
+    return reply;
+  });
+}
+
+async function signIn(label, accountId) {
+  try {
+    await call('POST', '/logins', { label, account_id: accountId || null });
+    await refresh();
+    poll();
+  } catch (e) { toast(e.message); }
+}
+
+async function submit(flow, input) {
+  const code = input.value.trim();
+  if (!code) { input.focus(); return; }
+  try { await call('POST', `/logins/${flow.id}/code`, { code }); input.value = ''; input.blur(); await refresh(); poll(); }
+  catch (e) { toast(e.message); }
+}
+
+async function cancelFlow(flow) {
+  try { await call('DELETE', `/logins/${flow.id}`); await refresh(); } catch (e) { toast(e.message); }
+}
+
+let polling = null;
+function poll() {
+  if (polling) return;
+  polling = setInterval(async () => {
+    await refresh();
+    if (!(data.logins || []).some(f => !['done', 'failed', 'cancelled'].includes(f.state))) {
+      clearInterval(polling); polling = null;
+    }
+  }, 1500);
+}
+
+document.getElementById('start').addEventListener('click', () => {
+  const input = document.getElementById('new-label');
+  signIn(input.value.trim(), null).then(() => { input.value = ''; });
+});
+document.getElementById('new-label').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('start').click(); });
+document.getElementById('token-save').addEventListener('click', async () => {
+  const label = document.getElementById('token-label');
+  const token = document.getElementById('token-value');
+  try {
+    data = await call('POST', '/token', { label: label.value.trim(), token: token.value.trim() });
+    token.value = ''; label.value = '';
+    render(); toast('The token is saved.');
+  } catch (e) { toast(e.message); }
+});
+
+document.getElementById('api-cancel').addEventListener('click', () => { replacing = null; renderApiForm(); });
+document.getElementById('api-key').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('api-save').click(); });
+document.getElementById('api-save').addEventListener('click', async () => {
+  const label = document.getElementById('api-label');
+  const key = document.getElementById('api-key');
+  const value = key.value.trim();
+  if (!value.startsWith('sk-ant-')) { toast('An Anthropic API key starts with sk-ant-.'); key.focus(); return; }
+  try {
+    const reply = await call('POST', '/api-keys', { label: label.value.trim(), key: value, account_id: replacing });
+    reply.logins = (reply.logins || []).filter(f => !hidden.has(f.id));
+    data = reply;
+    toast(replacing ? 'The new key is saved.' : 'The key is saved.');
+    key.value = ''; label.value = ''; replacing = null;
+    render();
+  } catch (e) { toast(e.message); }
+});
+
+async function refreshProviders() {
+  if (providersBusy || Date.now() - providersAt < 60000) return;
+  providersBusy = true;
+  try {
+    const reply = await call('GET', '/providers');
+    if (!Array.isArray(reply.providers)) throw new Error('Usage is not available.');
+    providers = reply;
+    providersAt = Date.now();
+    renderProviders();
+  } catch (e) {
+    if (!(providers.providers || []).length) {
+      document.getElementById('providers').textContent = 'Usage is not available.';
+    }
+  } finally {
+    providersBusy = false;
+  }
+}
+
+refresh().then(() => { if ((data.logins || []).some(f => !['done', 'failed', 'cancelled'].includes(f.state))) poll(); });
+refreshProviders();
+setInterval(() => { if (!polling) refresh(); refreshProviders(); }, 5000);
+</script>
+</body>
+</html>

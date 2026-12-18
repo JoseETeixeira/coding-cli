@@ -1,0 +1,14 @@
+name: gemini-3.8-flash-low
+label: Gemini 3.8 Flash Low (Antigravity)
+status: active
+input_types:
+  - text/plain
+  - image/jpeg
+  - image/png
+  - image/gif
+  - image/webp
+output_types:
+  - text/plain
+  - application/x-thinking
+context_size: 10000000
+output_size: 128000

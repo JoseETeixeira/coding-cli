@@ -1,0 +1,19 @@
+name: claude-sonnet-5-5
+label: Claude Sonnet 5.5 (Claude Code)
+status: active
+
+# The CLI keeps and compacts its own context. This size keeps AgentScope
+# from summarizing a history that the CLI does not read.
+input_types:
+  - text/plain
+  - image/jpeg
+  - image/png
+  - image/gif
+  - image/webp
+
+output_types:
+  - text/plain
+  - application/x-thinking
+
+context_size: 10000000
+output_size: 128000

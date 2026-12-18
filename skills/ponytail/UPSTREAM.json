@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "skill": "ponytail",
+  "retrieved_at": "2026-11-04",
+  "source": {
+    "repository": "DietrichGebert/ponytail",
+    "commit": "96608e078b2d5ea607c5c3b8b5a54d1c1fba6846",
+    "path": "skills/ponytail"
+  },
+  "licenses": [
+    {
+      "spdx": "MIT",
+      "file": "LICENSE.upstream",
+      "source": "DietrichGebert/ponytail",
+      "scope": "upstream skill content",
+      "sha256": "sha256:fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab"
+    }
+  ],
+  "upstream_files": {
+    "SKILL.md": "sha256:9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509"
+  },
+  "adaptations": [
+    {
+      "file": "SKILL.md",
+      "kind": "integration",
+      "reason": "Append a local section: owner directives, generic-entry, Batman and project skills take precedence; STE replies; namespaced Claude Code level switch; hooks, ledger, webhook and sibling skills not installed"
+    }
+  ],
+  "unchanged_files": [],
+  "local_only": [
+    "UPSTREAM.json",
+    "LICENSE.upstream"
+  ]
+}

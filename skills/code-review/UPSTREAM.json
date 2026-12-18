@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "skill": "code-review",
+  "retrieved_at": "2026-11-04",
+  "source": {
+    "repository": "mattpocock/skills",
+    "commit": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
+    "path": "skills/engineering/code-review"
+  },
+  "licenses": [
+    {
+      "spdx": "MIT",
+      "file": "LICENSE.upstream",
+      "source": "mattpocock/skills",
+      "scope": "upstream skill content",
+      "sha256": "sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
+    }
+  ],
+  "upstream_files": {
+    "SKILL.md": "sha256:9c921a8d88138a41401d8897ca1bb852088ab1b7b605cdd04edc13e3e8aab6dd",
+    "agents/openai.yaml": "sha256:8229ca854e11dc8e6aef2131ee03f31fb1561cf905fab9ccc325180cf3331352"
+  },
+  "adaptations": [
+    {
+      "file": "SKILL.md",
+      "kind": "extension",
+      "reason": "Add a third Correctness axis so that Batman Phase 7 keeps its bug and regression review; keep the no-rerank rule across all axes"
+    },
+    {
+      "file": "SKILL.md",
+      "kind": "integration",
+      "reason": "Use Batman requirements, Design and PRD as the first spec source, and the canonical coding-cli review and pattern instructions as fixed standards sources; replace the setup-matt-pocock-skills tracker precondition with gh issue lookup"
+    },
+    {
+      "file": "SKILL.md",
+      "kind": "integration",
+      "reason": "Support path-scoped diffs of uncommitted work in dirty working trees and the recorded Batman implementation baseline as the fixed point"
+    },
+    {
+      "file": "SKILL.md",
+      "kind": "integration",
+      "reason": "Host-specific fresh sub-agent guidance, STE briefs and reports, and a Phase 7 fix-and-recheck loop"
+    },
+    {
+      "file": "agents/openai.yaml",
+      "kind": "integration",
+      "reason": "Short description names the third axis"
+    }
+  ],
+  "unchanged_files": [],
+  "local_only": [
+    "UPSTREAM.json",
+    "LICENSE.upstream"
+  ]
+}

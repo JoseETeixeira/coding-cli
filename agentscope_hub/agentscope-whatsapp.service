@@ -1,0 +1,27 @@
+# The WhatsApp self-chat bridge of the coding-cli agents (agentscope_hub/whatsapp_bridge.py and
+# agentscope_hub/whatsapp/bridge.js), as a systemd user unit. It binds no port: it calls only the
+# hub on 127.0.0.1. Its own unit keeps the WhatsApp session when the hub restarts.
+# Install (owner), after the hub restart that loads the bridge routes:
+#   (cd ~/coding-cli/agentscope_hub/whatsapp && npm ci)   # only if node_modules is missing
+#   cp ~/coding-cli/agentscope_hub/agentscope-whatsapp.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now agentscope-whatsapp.service
+# Then open http://localhost:3001/apps/agents/whatsapp and scan the QR code.
+[Unit]
+Description=WhatsApp self-chat bridge of the coding-cli agents (hub http://127.0.0.1:8765)
+After=network-online.target agentscope-hub.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/coding-cli/agentscope_hub/whatsapp
+Environment=NODE_ENV=production
+Environment=AGENTSCOPE_HUB_URL=http://127.0.0.1:8765
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
+ExecStart=/usr/bin/node bridge.js
+UMask=0077
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=20
+
+[Install]
+WantedBy=default.target

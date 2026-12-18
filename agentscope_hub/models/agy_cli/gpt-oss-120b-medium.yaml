@@ -1,0 +1,17 @@
+name: gpt-oss-120b-medium
+label: GPT-OSS 120B Medium (Antigravity)
+status: active
+input_types:
+  - text/plain
+  - image/jpeg
+  - image/png
+  - image/gif
+  - image/webp
+output_types:
+  - text/plain
+  - application/x-thinking
+context_size: 10000000
+output_size: 128000
+parameter_overrides:
+  effort:
+    enum: ["", medium]

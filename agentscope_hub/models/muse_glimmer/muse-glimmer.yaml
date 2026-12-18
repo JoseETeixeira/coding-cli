@@ -1,0 +1,23 @@
+name: muse-glimmer
+label: Muse Glimmer 30B
+status: active
+input_types:
+  - text/plain
+output_types:
+  - text/plain
+  - application/x-thinking
+context_size: 32768
+output_size: 8192
+parameter_overrides:
+  thinking_enable:
+    hidden: true
+  reasoning_effort:
+    hidden: true
+  temperature:
+    hidden: true
+  top_p:
+    hidden: true
+  parallel_tool_calls:
+    hidden: true
+  max_tokens:
+    hidden: true

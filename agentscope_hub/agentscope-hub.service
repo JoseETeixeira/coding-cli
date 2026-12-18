@@ -1,0 +1,24 @@
+# coding-cli agents on AgentScope, as a systemd user unit. Install (owner):
+#   cp ~/coding-cli/agentscope_hub/agentscope-hub.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now agentscope-hub.service
+[Unit]
+Description=coding-cli agents on AgentScope (http://127.0.0.1:8765/, panel http://localhost:3001/agents)
+After=network.target eventlog.service
+Wants=eventlog.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/coding-cli
+Environment=PYTHONUNBUFFERED=1
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
+ExecStart=%h/.local/share/agentscope/venv/bin/python -m agentscope_hub.service --host 127.0.0.1 --port 8765
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+# One OOM-killed child (a large godot or Blender run of a worker) stops only
+# itself. With the default (stop), systemd restarted the whole hub and every
+# running turn failed (2026-11-03).
+OOMPolicy=continue
+
+[Install]
+WantedBy=default.target
